@@ -7,7 +7,7 @@ Checks the legal headers of all files.
 import re
 from pathlib import Path
 
-from .util import SHEBANG, has_ext, readfile, select_files
+from .util import SHEBANG, Issue, has_ext, readfile, select_files
 
 # The last-modification year is optional; only the creation year is required.
 OPENAGE_AUTHORS = "Copyright (?P<crstart>\\d{4})(\\+|-(?P<crend>\\d{4}))? the openage authors\\."
@@ -79,10 +79,10 @@ def test_headers(paths, third_party_files):
         try:
             headertype, _ = match_legalheader(readfile(filename))
         except ValueError:
-            yield (
+            yield Issue(
                 "Legal header missing or invalid",
-                (f"{filename}\nSee copying.md for a template"),
-                None,
+                filename,
+                "See copying.md for a template",
             )
             continue
 
@@ -111,16 +111,16 @@ def find_issues(paths):
     # file listed, but has no 3rd-party header?
     for filename in sorted(listed_files - third_party_files):
         if has_ext(Path(filename), EXTENSIONS_REQUIRING_LEGAL_HEADERS):
-            yield (
+            yield Issue(
                 "third-party file listing issue",
-                (f"{filename}\n\tlisted in copying.md, but has no third-party license header."),
-                None,
+                filename,
+                "listed in copying.md, but has no third-party license header.",
             )
 
     # file has 3rd-party header, but is not listed?
     for filename in sorted(third_party_files - listed_files):
-        yield (
+        yield Issue(
             "third-party file listing issue",
-            (f"{filename}\n\thas a third-party license header, but isn't listed in copying.md"),
-            None,
+            filename,
+            "has a third-party license header, but isn't listed in copying.md",
         )
