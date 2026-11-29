@@ -234,11 +234,14 @@ class MediaExporter:
             # Small optimization that saves some time for small exports
             worker_count = min(multiprocessing.cpu_count(), len(requests))
 
-        def error_callback(exception: BaseException) -> typing.NoReturn:
+        errors: list[BaseException] = []
+
+        def error_callback(exception: BaseException) -> None:
             """
             Error callback for the worker pool.
             """
-            raise exception
+            if not errors:
+                errors.append(exception)
 
         # Create a manager for sharing data between the workers and main process
         with multiprocessing.Manager() as manager:
@@ -254,6 +257,9 @@ class MediaExporter:
             # Create a pool of workers
             with multiprocessing.Pool(worker_count) as pool:
                 for idx, request in enumerate(requests):
+                    if errors:
+                        raise errors[0]
+
                     # Feed the worker with the source file data (bytes) from the
                     # main process
                     #
@@ -291,8 +297,11 @@ class MediaExporter:
                 pool.close()
 
                 # Show progress for remaining workers
-                while outqueue.qsize() < expected_size:
+                while not errors and outqueue.qsize() < expected_size:
                     MediaExporter._show_progress(outqueue.qsize(), expected_size)
+
+                if errors:
+                    raise errors[0]
 
                 # Wait for all workers to finish
                 pool.join()
