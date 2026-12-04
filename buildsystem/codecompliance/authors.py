@@ -7,7 +7,7 @@ Checks whether all authors are properly listed in copying.md.
 import logging
 import re
 
-from .util import Strlazy
+from .util import Issue, Strlazy
 
 
 def deobfuscate_email(string):
@@ -97,8 +97,8 @@ def find_issues():
         if email in {"coop@sft.mx", "?"}:
             continue
 
-        yield (
+        yield Issue(
             "author inconsistency",
-            f"{email}\n\temail appears in git log, but not in copying.md or .mailmap",
             None,
+            f"{email}\nemail appears in git log, but not in copying.md or .mailmap",
         )

@@ -7,7 +7,7 @@ Verifies the guard macros of all C++ header files.
 import re
 from pathlib import Path
 
-from .util import findfiles, readfile
+from .util import Issue, findfiles, readfile
 
 
 class HeaderError(Exception):
@@ -51,4 +51,4 @@ def find_issues(dirname):
                 raise HeaderError("No valid header guard found (e.g. #pragma once)")
 
         except HeaderError as exc:
-            yield (f"header guard issue in {fname}", exc.args[0], None)
+            yield Issue("header guard issue", fname, exc.args[0])
