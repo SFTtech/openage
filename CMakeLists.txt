@@ -176,6 +176,7 @@ include(CMakeParseArguments)
 include(HandlePythonOptions)
 include(CheckRuntimeDependencies)
 include(DetectProjectVersion)
+include(VersionFiles)
 include(DependencyFetch)
 include(StdHeaderUnit)
 include(FindPackageHandleStandardArgs)
@@ -258,6 +259,7 @@ add_py_modules(BININSTALL ${CMAKE_CURRENT_BINARY_DIR}/run.py AS openage)
 add_subdirectory(openage/)
 
 python_finalize()
+add_version_files_command()
 
 
 ##################################################
