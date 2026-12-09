@@ -9,7 +9,6 @@
 QT_FORWARD_DECLARE_CLASS(QQuickWindow)
 
 namespace openage::renderer {
-class Texture2d;
 class Window;
 } // namespace openage::renderer
 
@@ -18,16 +17,14 @@ namespace qtgui {
 class GuiRendererImpl;
 
 /**
- * Passes the native graphic context to Qt.
+ * Exposes the host QQuickWindow to the QML engine and subtree.
  */
 class GuiRenderer {
 public:
 	explicit GuiRenderer(const std::shared_ptr<openage::renderer::Window> &window);
 	~GuiRenderer();
 
-	void render();
 	void resize(int w, int h);
-	void set_texture(const std::shared_ptr<openage::renderer::Texture2d> &texture);
 	std::shared_ptr<QQuickWindow> get_window();
 
 private:

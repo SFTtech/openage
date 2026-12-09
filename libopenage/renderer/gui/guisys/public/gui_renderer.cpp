@@ -2,8 +2,6 @@
 
 #include "gui_renderer.h"
 
-#include <QSize>
-
 #include "renderer/gui/guisys/private/gui_renderer_impl.h"
 
 namespace qtgui {
@@ -14,16 +12,8 @@ GuiRenderer::GuiRenderer(const std::shared_ptr<openage::renderer::Window> &windo
 
 GuiRenderer::~GuiRenderer() = default;
 
-void GuiRenderer::render() {
-	this->impl->render();
-}
-
 void GuiRenderer::resize(int w, int h) {
 	this->impl->resize(w, h);
-}
-
-void GuiRenderer::set_texture(const std::shared_ptr<openage::renderer::Texture2d> &texture) {
-	this->impl->set_texture(texture);
 }
 
 std::shared_ptr<QQuickWindow> GuiRenderer::get_window() {
