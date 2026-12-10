@@ -46,9 +46,6 @@ public:
 	/// Return a pointer to this window's GL context.
 	const std::shared_ptr<opengl::GlContext> &get_context() const;
 
-	/// Return the underlying QQuickWindow used for both OpenGL underlay and QML overlay.
-	const std::shared_ptr<QQuickWindow> &get_quick_window() const;
-
 private:
 	// Main Qt Quick window (same object as Window::window)
 	std::shared_ptr<QQuickWindow> quick_window;

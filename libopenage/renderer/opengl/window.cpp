@@ -44,16 +44,14 @@ double sanitize_dpr(double dpr) {
 class ExternalCommandsGuard final {
 public:
 	ExternalCommandsGuard(QQuickWindow *window,
-	                      std::shared_ptr<GlContext> context,
-	                      bool restore_default_fbo) :
+	                      std::shared_ptr<GlContext> context) :
 		window{window},
-		context{std::move(context)},
-		restore_default_fbo{restore_default_fbo} {
+		context{std::move(context)} {
 		this->window->beginExternalCommands();
 	}
 
 	~ExternalCommandsGuard() {
-		if (this->restore_default_fbo and this->context and this->context->get_raw_context()) {
+		if (this->context and this->context->get_raw_context()) {
 			glBindFramebuffer(GL_FRAMEBUFFER, this->context->get_default_framebuffer_id());
 		}
 		this->window->endExternalCommands();
@@ -65,7 +63,6 @@ public:
 private:
 	QQuickWindow *window;
 	std::shared_ptr<GlContext> context;
-	bool restore_default_fbo;
 };
 
 /**
@@ -232,7 +229,7 @@ GlWindow::GlWindow(const std::string &title,
 			if (not this->on_render or not this->context) {
 				return;
 			}
-			ExternalCommandsGuard guard{this->quick_window.get(), this->context, true};
+			ExternalCommandsGuard guard{this->quick_window.get(), this->context};
 			this->context->reset_gl_state();
 			this->on_render();
 		},
@@ -446,11 +443,6 @@ void GlWindow::done_context_current() {
 
 const std::shared_ptr<opengl::GlContext> &GlWindow::get_context() const {
 	return this->context;
-}
-
-
-const std::shared_ptr<QQuickWindow> &GlWindow::get_quick_window() const {
-	return this->quick_window;
 }
 
 
