@@ -93,6 +93,7 @@ public:
 	using mouse_move_cb_t = std::function<void(const QMouseEvent &)>;
 	using mouse_wheel_cb_t = std::function<void(const QWheelEvent &)>;
 	using resize_cb_t = std::function<void(size_t, size_t, double)>;
+	using render_cb_t = std::function<void()>;
 
 	/**
 	 * Register a function that executes when a key is pressed.
@@ -130,6 +131,14 @@ public:
 	void add_resize_callback(const resize_cb_t &cb);
 
 	/**
+	 * Register the underlay render callback executed before the Qt Quick
+	 * overlay is recorded onto the window framebuffer.
+	 *
+	 * @param cb Callback function.
+	 */
+	void set_render_callback(render_cb_t cb);
+
+	/**
 	 * Get the underlying QWindow that is used for drawing.
 	 *
 	 * @return Pointer to the QWindow.
@@ -164,7 +173,7 @@ public:
 	void close();
 
 protected:
-	Window(size_t width, size_t height);
+	Window(size_t width, size_t height, bool queue_input_events = true);
 
 	/**
 	 * Determines if the window should be closed.
@@ -206,6 +215,11 @@ protected:
 	 * Callbacks for resize actions.
 	 */
 	std::vector<resize_cb_t> on_resize;
+
+	/**
+	 * Underlay render callback executed before Qt Quick draws the GUI.
+	 */
+	render_cb_t on_render;
 
 	/**
 	 * Main Qt window handle.
