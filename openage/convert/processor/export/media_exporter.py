@@ -14,6 +14,8 @@ import queue
 import sys
 import typing
 from io import BytesIO
+from threading import Condition
+from time import monotonic
 
 from openage.convert.entity_object.export.texture import Texture
 from openage.convert.service import debug_info
@@ -206,7 +208,7 @@ class MediaExporter:
         sourcedir: Path,
         exportdir: Path,
         read_data_func: typing.Callable,
-        export_func: typing.Callable,
+        export_func: typing.Callable[..., None],
         handle_outqueue_func: typing.Callable | None,
         itargs: tuple,
         kwargs: dict,
@@ -234,11 +236,20 @@ class MediaExporter:
             # Small optimization that saves some time for small exports
             worker_count = min(multiprocessing.cpu_count(), len(requests))
 
-        def error_callback(exception: BaseException) -> typing.NoReturn:
-            """
-            Error callback for the worker pool.
-            """
-            raise exception
+        completion = Condition()
+        errors: list[BaseException] = []
+        pending = 0
+        failure_deadline = None
+
+        def job_finished(exception: BaseException | None) -> None:
+            nonlocal pending, failure_deadline
+            with completion:
+                if exception is not None:
+                    if failure_deadline is None:
+                        failure_deadline = monotonic() + 1
+                    errors.append(exception)
+                pending -= 1
+                completion.notify()
 
         # Create a manager for sharing data between the workers and main process
         with multiprocessing.Manager() as manager:
@@ -254,12 +265,22 @@ class MediaExporter:
             # Create a pool of workers
             with multiprocessing.Pool(worker_count) as pool:
                 for idx, request in enumerate(requests):
+                    if errors:
+                        break
+
                     # Feed the worker with the source file data (bytes) from the
                     # main process
                     #
                     # This is necessary because some image files are inside an
                     # archive and cannot be accessed asynchronously
-                    source_data = read_data_func(request, sourcedir, **kwargs)
+                    try:
+                        source_data = read_data_func(request, sourcedir, **kwargs)
+                    except BaseException as exc:
+                        with completion:
+                            if not errors:
+                                raise
+                            errors.append(exc)
+                        break
                     if source_data is None:
                         expected_size -= 1
                         continue
@@ -269,33 +290,58 @@ class MediaExporter:
                     # Start an export call in a worker process
                     # The call is asynchronous, so the next worker can be
                     # started immediately
-                    pool.apply_async(
-                        export_func,
-                        args=(
-                            idx,
-                            source_data,
-                            outqueue,
-                            dll_manager,
-                            request.source_filename,
-                            target_path,
-                            *itargs,
-                        ),
-                        kwds=kwargs,
-                        error_callback=error_callback,
-                    )
+                    with completion:
+                        if errors:
+                            break
+                        pool.apply_async(
+                            export_func,
+                            args=(
+                                idx,
+                                source_data,
+                                outqueue,
+                                dll_manager,
+                                request.source_filename,
+                                target_path,
+                                *itargs,
+                            ),
+                            kwds=kwargs,
+                            callback=job_finished,
+                            error_callback=job_finished,
+                        )
+                        pending += 1
 
                     # Show progress
                     MediaExporter._show_progress(outqueue.qsize(), expected_size)
 
-                # Close the pool since all workers have been started
+                # Finish the submitted export calls
                 pool.close()
 
                 # Show progress for remaining workers
-                while outqueue.qsize() < expected_size:
+                while True:
+                    with completion:
+                        if not pending:
+                            finished = True
+                            break
+                        if failure_deadline is not None:
+                            finished = completion.wait_for(
+                                lambda: not pending, timeout=max(0, failure_deadline - monotonic())
+                            )
+                            break
+                        completion.wait(timeout=1)
                     MediaExporter._show_progress(outqueue.qsize(), expected_size)
 
-                # Wait for all workers to finish
-                pool.join()
+                if finished:
+                    pool.join()
+                else:
+                    pool.terminate()
+
+                if errors:
+                    error = (
+                        errors[0]
+                        if len(errors) == 1
+                        else BaseExceptionGroup("Parallel media export failed", errors)
+                    )
+                    raise error
 
             if handle_outqueue_func:
                 handle_outqueue_func(outqueue, requests)
