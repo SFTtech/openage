@@ -6,7 +6,7 @@ Checks some general whitespace rules and the encoding for text files.
 
 import re
 
-from .util import BADUTF8FILES, has_ext, issue_str_line, readfile, select_files
+from .util import BADUTF8FILES, Issue, has_ext, issue_str_line, readfile, select_files
 
 TRAIL_WHITESPACE_RE = re.compile(
     (
@@ -42,17 +42,17 @@ def find_issues(dirnames, exts):
             continue
 
         if "\r\n" in data:
-            yield "Windows EOL format", filename, None
+            yield Issue("Windows EOL format", filename)
 
         if data.endswith("\n\n"):
-            yield "Trailing newline at file end", filename, None
+            yield Issue("Trailing newline at file end", filename)
 
         if data and not data.endswith("\n"):
-            yield "File does not end in '\\n'", filename, None
+            yield Issue("File does not end in '\\n'", filename)
 
         if has_ext(filename, (".py", ".pyx", ".pxd")):
             if "\t" in data:
-                yield "File contains tabs", filename, None
+                yield Issue("File contains tabs", filename)
 
         if TRAIL_WHITESPACE_RE.search(data) or IMMEDIATE_TODO_RE.search(data):
             analyse_each_line = True
@@ -62,7 +62,7 @@ def find_issues(dirnames, exts):
             yield from find_issues_with_lines(filename)
 
     for filename in BADUTF8FILES:
-        yield "Not valid UTF-8", filename
+        yield Issue("Not valid UTF-8", filename)
 
 
 def find_issues_with_lines(filename):

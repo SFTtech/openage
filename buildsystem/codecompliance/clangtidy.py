@@ -7,6 +7,7 @@ Checks clang-tidy errors on cpp files
 import subprocess
 
 from .cppstyle import filter_file_list
+from .util import Issue
 
 
 def find_issues(check_files, dirnames):
@@ -44,18 +45,18 @@ def find_issues(check_files, dirnames):
                 while True:
                     output = process.stdout.readline()
                     if output:
-                        yield ("clang-tidy output", output.strip(), None)
+                        yield Issue("clang-tidy output", filename, output.strip())
                     elif process.poll() is not None:
                         break
 
                 # Capture remaining errors (if any)
                 for error_line in process.stderr:
-                    yield ("clang-tidy error", error_line.strip(), None)
+                    yield Issue("clang-tidy error", filename, error_line.strip())
 
         # Handle exception
         except subprocess.SubprocessError as exc:
-            yield (
+            yield Issue(
                 "clang-tidy error",
-                f"An error occurred while running clang-tidy on {filename}: {exc!s}",
-                None,
+                filename,
+                f"An error occurred while running clang-tidy: {exc!s}",
             )

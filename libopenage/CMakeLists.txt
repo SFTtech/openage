@@ -251,9 +251,9 @@ get_config_option_string()
 configure_file(config.h.in config.h)
 configure_file(config.cpp.in config.cpp)
 configure_file(version.h.in version.h)
-configure_file(version.cpp.in version.cpp)
+configure_version_file(version.cpp.in version.cpp)
 
-configure_file(
+configure_version_file(
 	"${CMAKE_SOURCE_DIR}/openage/config.py.in"
 	"${CMAKE_BINARY_DIR}/openage/config.py"
 )
