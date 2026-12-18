@@ -56,11 +56,6 @@ void Presenter::run(const renderer::window_settings window_settings) {
 
 	while (not this->window->should_close()) {
 		this->gui_app->process_events();
-		// TODO: pass button presses and events from GUI to controller
-
-		this->render();
-
-		this->renderer->check_error();
 
 		this->window->update();
 	}
@@ -188,12 +183,6 @@ void Presenter::init_gui() {
 		throw Error{ERR << "could not find qml root folder " << qml_root};
 	}
 
-	util::Path qml_assets = this->root_dir / "assets";
-	log::log(INFO << "Presenter: Setting QML asset path to " << qml_assets.resolve_native_path());
-	if (not qml_assets.is_dir()) {
-		throw Error{ERR << "could not find asset root folder " << qml_assets};
-	}
-
 	util::Path qml_root_file = qml_root / "main.qml";
 	log::log(INFO << "Presenter: Setting QML root file to " << qml_root_file.resolve_native_path());
 	if (not qml_root_file.is_file()) {
@@ -208,13 +197,8 @@ void Presenter::init_gui() {
 		this->gui_app, // Qt application wrapper
 		this->window,  // window for the gui
 		qml_root_file, // entry qml file, absolute path.
-		qml_root,      // directory to watch for qml file changes
-		qml_assets,    // qml data: Engine *, the data directory, ...
-		this->renderer // openage renderer
+		qml_root       // directory to watch for qml file changes
 	);
-
-	auto gui_pass = this->gui->get_render_pass();
-	this->render_passes.push_back(gui_pass);
 }
 
 void Presenter::init_input() {
@@ -250,12 +234,6 @@ void Presenter::init_input() {
 		input::game::setup_defaults(engine_context, this->time_loop, this->simulation, this->camera);
 		this->input_manager->set_game_controller(game_controller);
 		input_ctx->set_game_bindings(engine_context);
-	}
-
-	// attach GUI if it's initialized
-	if (this->gui) {
-		log::log(INFO << "Loading GUI controls");
-		this->input_manager->set_gui(this->gui->get_input_handler());
 	}
 
 	// setup camera controls
@@ -305,6 +283,11 @@ void Presenter::init_final_render_pass() {
 		}
 		this->screen_renderer->set_render_targets(targets);
 	});
+
+	this->window->set_render_callback([this]() {
+		this->render();
+		this->renderer->check_error();
+	});
 }
 
 void Presenter::render() {
@@ -313,7 +296,6 @@ void Presenter::render() {
 	this->terrain_renderer->update();
 	this->world_renderer->update();
 	this->hud_renderer->update();
-	this->gui->render();
 
 	for (auto &pass : this->render_passes) {
 		this->renderer->render(pass);

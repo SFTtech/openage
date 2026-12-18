@@ -2,22 +2,13 @@
 
 #pragma once
 
-#include "renderer/texture.h"
-
-#include <atomic>
-#include <condition_variable>
+#include <cstddef>
 #include <memory>
-#include <mutex>
 
 #include <QObject>
-#include <QOffscreenSurface>
-#include <QQuickRenderControl>
-#include <QQuickWindow>
-#include <QtGlobal>
+#include <QSize>
 
-#include "renderer/gui/guisys/private/gui_ctx_setup.h"
-
-QT_FORWARD_DECLARE_CLASS(QOpenGLFramebufferObject)
+QT_FORWARD_DECLARE_CLASS(QQuickWindow)
 
 namespace openage::renderer {
 class Window;
@@ -29,13 +20,7 @@ class GuiRenderer;
 
 
 /**
- * Renderer for drawing a Qt QML GUI into an openage texture.
- *
- * The method ued in this class closely follows the QQuickRenderControl flow
- * provided by Qt. Essentially, we tell Qt to render its GUI into an offscreen
- * surface (our texture). See
- * https://doc.qt.io/qt-6/qquickrendercontrol.html#details
- * for more info.
+ * Connects a Qt Quick QML scene subtree to the application's main QQuickWindow.
  */
 class GuiRendererImpl final : public QObject {
 	Q_OBJECT
@@ -47,61 +32,29 @@ public:
 	static GuiRendererImpl *impl(GuiRenderer *renderer);
 
 	/**
-	 * Draw the QML GUI into the assigned GUI texture.
-	 */
-	void render();
-
-	/**
-	 * Adjust the offscreen surface's geometry.
+	 * Notify the attached QML root item about a window size change.
 	 *
-	 * @param width Target width.
-	 * @param height Target height.
+	 * @param width Target logical width.
+	 * @param height Target logical height.
 	 */
-	void resize(const size_t width, const size_t height);
+	void resize(size_t width, size_t height);
 
 	/**
-	 * Set the texture that the GUI is rendered into.
-	 */
-	void set_texture(const std::shared_ptr<openage::renderer::Texture2d> &texture);
-
-	/**
-	 * Get the offscreen window.
+	 * Get the main QQuickWindow hosting the QML scene.
 	 */
 	std::shared_ptr<QQuickWindow> get_window();
 
 signals:
 	/**
-	 * Emitted when the off-screen gui window was resized through `resize`.
+	 * Emitted when the host window was resized.
 	 */
 	void resized(const QSize &size);
 
 private:
 	/**
-	 * Rendering context.
-	 *
-	 * Beware: in the member order, put _before_ all context-affine resources (e.g. texture).
-	 * otherwise the context will be deleted before the resource in it.
-	 */
-	GlGuiRenderingContext gui_context;
-
-	/**
-	 * Object for sending render command to Qt.
-	 */
-	QQuickRenderControl render_control;
-
-	/**
-	 * Qt Window that represents the scene graph of the GUI.
-	 *
-	 * This window is never shown onscreen, it's just used by QQuickRenderControl
-	 * to control the rendering process. It draws into a texture
-	 * that we pass it via QQuickWindow::setRenderTarget().
+	 * Main QQuickWindow owned by openage::renderer::Window.
 	 */
 	std::shared_ptr<QQuickWindow> target_window;
-
-	/**
-	 * GUI texture that is targeted by the render control.
-	 */
-	std::shared_ptr<openage::renderer::Texture2d> texture;
 };
 
 } // namespace qtgui
