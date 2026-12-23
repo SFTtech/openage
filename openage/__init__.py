@@ -33,6 +33,8 @@ else:
         f"{' [devmode]' if config.DEVMODE else ''}\n"
         f"{config.CONFIG_OPTIONS}, ci-cfg {config.CICFGVERSION}\n"
         f"{config.COMPILER} [{config.COMPILERFLAGS}]\n"
+        # Codegen can import the previous build's config before CMake regenerates it.
+        f"CMake {getattr(config, 'CMAKEVERSION', 'unknown')}\n"
         "\n"
         "== Python ==\n"
         f"Python        {config.PYTHONINTERPRETER}\n"

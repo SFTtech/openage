@@ -178,6 +178,7 @@ _the openage authors_ are:
 | Nicolas Inostroza           | JotaJazz                    | 181486793+jotajazz à users dawt noreply dawt github dawt com |
 | Rene Turcios                | CloudCorpRecords            | 95189389+cloudcorprecords à users dawt noreply dawt github dawt com |
 | Zain Qureshi                | ZainnQureshii               | 43629888+zainnqureshii à users dawt noreply dawt github dawt com |
+| James Alton                 | brettalton                  | 108411+brettalton à users dawt noreply dawt github dawt com |
 
 If you're a first-time committer, add yourself to the above list. This is not
 just for legal reasons, but also to keep an overview of all those nicknames.
