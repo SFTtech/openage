@@ -80,7 +80,7 @@ The reader never seeks to byte 12 or byte 6.
 Retain the slot index if you need it later because the reader groups decoded units by type.
 
 After the last civilization, skip one unknown `i8` in SWGB only.
-The next field is `research_count` (`u16`).
+The next field is `research_count` (`u16`), described in [research and technology trees](empires-dat-research.md).
 
 ## Unit records
 
@@ -218,3 +218,5 @@ The action block starts at `86086 + 4 + 41 = 86131`.
 For two drop sites and one local command the combat block starts at `86131 + 28 + 2*2 + 69 = 86232`.
 With two attacks and one armour entry the living block starts at `86232 + 2 + 2 + 2*4 + 2 + 4 + 80 = 86330`.
 If `variant_count_de2` is 3, the research count starts at `86330 + 126 + 9*2 = 86474`.
+
+Continue with the [research and technology tree example](empires-dat-research.md#worked-example).

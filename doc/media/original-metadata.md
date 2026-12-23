@@ -7,6 +7,7 @@ are stored in a binary format in the file `empires2_x1_p1.dat`.
 
 The [binary layout guide](empires-dat.md) covers the version header, terrain restrictions, player colours, sounds, graphics, terrain records, random maps and effect bundles.
 The [unit statistics guide](empires-dat-units.md) follows the unit headers, civilization records and per-unit data through the start of the research table.
+The [research and technology tree guide](empires-dat-research.md) covers prerequisites, costs, research locations and the final connection arrays.
 See [EmpiresDat](/openage/convert/value_object/read/media/datfile/empiresdat.py) for the complete reader definition.
 
 
