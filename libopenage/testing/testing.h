@@ -90,14 +90,15 @@ bool fail(const log::message &msg);
 
 /**
  * Asserts that the left expression equals the right expression,
- * within a margin of error epsilon, and that no exception is thrown.
+ * within an inclusive margin of error epsilon, and that no exception is thrown.
+ * Unordered comparisons (NaN) fail the assertion.
  */
 #define TESTEQUALS_FLOAT(left, right, epsilon) \
 	do { \
 		try { \
 			auto &&test_result_left = (left); \
 			auto &&test_result_right = (right); \
-			if ((test_result_left < (test_result_right - epsilon)) or (test_result_left > (test_result_right + epsilon))) { \
+			if (not (test_result_left >= test_result_right - (epsilon) and test_result_left <= test_result_right + (epsilon))) { \
 				TESTFAILMSG(__FILE__ << ":" << __LINE__ << ": Expected " << (test_result_left) << " and " << (test_result_right) << " to be equal"); \
 			} \
 		} \
