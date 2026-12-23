@@ -1,6 +1,7 @@
 # Reading the start of an empires.dat file
 
 This documents the layout used by the openage reader from the version string through the technology effect bundles.
+Continue with [civilizations and unit statistics](empires-dat-units.md) for the layout through the start of the research table.
 The tables describe the bytes consumed, including fields skipped by the converter.
 The edition IDs come from [game_editions.toml](/cfg/converter/games/game_editions.toml).
 Select the edition before reading the file because several record layouts depend on it.
@@ -321,3 +322,5 @@ Suppose the stream contains three maps.
 Across those maps there is one base zone, two terrain entries, two unit entries and two elevation entries.
 The effect bundle count starts at byte `85052 + 8 + 3*72 + 3*68 + 44 + 2*24 + 2*44 + 2*24 = 85708`.
 For three bundles with name lengths 0, 3 and 6 and effect counts 2, 0 and 1, the unit count starts at byte `85708 + 4 + 3*(4 + 2) + 9 + 3*11 = 85772`.
+
+Continue this example with the [unit headers and civilization](empires-dat-units.md#worked-example).
