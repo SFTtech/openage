@@ -2,7 +2,12 @@
 
 #pragma once
 
+#include <memory>
+#include <optional>
+#include <vector>
+
 #include <QObject>
+#include <QPointF>
 
 
 namespace openage::renderer {
@@ -20,8 +25,15 @@ public:
 	 * it has to be attached to a QWindow with the installEventFilter() method.
 	 *
 	 */
-	WindowEventHandler() = default;
+	explicit WindowEventHandler(bool queue_input_events = true) :
+		queue_input_events{queue_input_events} {}
 	~WindowEventHandler() = default;
+
+	/**
+	 * Queue input for gameplay after Qt Quick has had a chance to accept it.
+	 * A button's release follows the recipient of its press.
+	 */
+	void route_input(const QEvent &event, std::optional<QPointF> window_position = std::nullopt);
 
 	/**
 	 * Filter events of the window the filter is attached to and store them in the
@@ -47,6 +59,10 @@ public:
 	 * @return List of filtered events.
 	 */
 	std::vector<std::shared_ptr<QEvent>> pop_events();
+
+private:
+	bool queue_input_events;
+	Qt::MouseButtons game_buttons;
 
 protected:
 	/**

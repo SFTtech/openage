@@ -5,6 +5,7 @@
 #include <cassert>
 #include <locale>
 
+#include <QGuiApplication>
 #include <QSurfaceFormat>
 #include <QtDebug>
 #include <QtGlobal>
@@ -24,6 +25,19 @@ std::shared_ptr<GuiApplicationImpl> GuiApplicationImpl::get() {
 		QSurfaceFormat format;
 		format.setRenderableType(QSurfaceFormat::OpenGL);
 		QSurfaceFormat::setDefaultFormat(format);
+
+		// Report the exact (possibly fractional) devicePixelRatio instead of
+		// the platform-default rounded value, so HiDPI scaling math uses the
+		// real compositor scale. Must be set before QGuiApplication is
+		// constructed.
+		QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
+			Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+
+		// Keep the Qt Quick scene graph on the main thread so openage's
+		// OpenGL renderer and QML share one context without cross-thread handoffs.
+		if (!qEnvironmentVariableIsSet("QSG_RENDER_LOOP")) {
+			qputenv("QSG_RENDER_LOOP", "basic");
+		}
 	}
 
 	return candidate ? candidate : std::shared_ptr<GuiApplicationImpl>{new GuiApplicationImpl};
