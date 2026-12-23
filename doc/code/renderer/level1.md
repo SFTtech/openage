@@ -58,7 +58,7 @@ with the static method `renderer::Window::create(..)` which also automatically d
 OpenGL or Vulkan backend should be used.
 
 ```c++
-std::shared_ptr<Window> window = Window::create("title", 1024, 768);
+std::shared_ptr<Window> window = Window::create("title", {.width = 1024, .height = 768});
 ```
 
 By default, OpenGL is chosen, so the created window object for the above example should have type
@@ -250,8 +250,13 @@ of rendered objects or simply for organizing different rendering stages. To do t
 a render pass can be instructed to render into an intermediary texture attached to a
 framebuffer.
 
+Use `Window::get_framebuffer_size()` for attachments that should match the display target.
+A 1024 × 768 window at a device pixel ratio of 2 needs 2048 × 1536 textures.
+Recreate all attachments together when `Window::add_framebuffer_resize_callback()` reports new physical dimensions.
+For camera and input calculations, `Window::get_size()` still returns the logical window dimensions.
+
 ```c++
-std::shared_ptr<Window> window = Window::create("title", 1024, 768);
+std::shared_ptr<Window> window = Window::create("title", {.width = 1024, .height = 768});
 std::shared_ptr<Renderer> renderer = window->make_renderer();
 
 ... // shader program initialization
@@ -260,10 +265,11 @@ std::shared_ptr<Geometry> geom = renderer->add_bufferless_quad();
 std::shared_ptr<UniformInput> input1 = shader_prog->new_uniform_input();
 Renderable obj1{input1, geom};
 
+auto size = window->get_framebuffer_size();
 std::shared_ptr<Texture2d> color_texture = renderer->add_texture(
   resources::Texture2dInfo(
-    1024,
-    768,
+    size[0],
+    size[1],
     resources::pixel_format::rgba8
   )
 );
@@ -289,15 +295,15 @@ can write arbitrary values into.
 ```c++
 std::shared_ptr<Texture2d> depth_texture = renderer->add_texture(
   resources::Texture2dInfo(
-    1024,
-    768,
+    size[0],
+    size[1],
     resources::pixel_format::depth24 // 24 Bit depth values
   )
 );
 std::shared_ptr<Texture2d> id_texture = renderer->add_texture(
   resources::Texture2dInfo(
-    1024,
-    768,
+    size[0],
+    size[1],
     resources::pixel_format::r32ui // unsigned integer
   )
 );
