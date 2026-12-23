@@ -95,6 +95,7 @@ def tests_cpp():
     yield "openage::renderer::tests::font"
     yield "openage::renderer::tests::font_manager"
     yield "openage::rng::tests::run"
+    yield "openage::testing::tests::float_comparison"
     yield "openage::util::tests::constinit_vector"
     yield "openage::util::tests::enum_"
     yield "openage::util::tests::fixed_point"
