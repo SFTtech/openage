@@ -5,6 +5,9 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <vector>
+
+#include <nyan/config.h>
 
 #include "event/evententity.h"
 #include "event/eventhandler.h"
@@ -91,6 +94,12 @@ public:
 	                                 const time::time_t &at) override;
 
 private:
+	/**
+	 * Spawn choices for the active modpacks and the next entry to use.
+	 */
+	std::vector<nyan::fqon_t> test_entities;
+	size_t test_entity_index = 0;
+
 	/**
 	 * Event loop that the entity components are registered on.
 	 */
