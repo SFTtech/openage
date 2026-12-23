@@ -68,7 +68,7 @@ public:
 	virtual ~Window() = default;
 
 	/**
-	 * Get the dimensions of this window.
+	 * Get the dimensions of this window in logical pixels.
 	 *
 	 * @return (width, height) as a size-2 vector.
 	 */
@@ -80,6 +80,16 @@ public:
 	 * @return Scaling factor.
 	 */
 	double get_scale() const;
+
+	/**
+	 * Get the render target dimensions in physical pixels.
+	 */
+	util::Vector2s get_framebuffer_size() const;
+
+	/**
+	 * Register a resize callback that receives physical pixel dimensions.
+	 */
+	void add_framebuffer_resize_callback(const std::function<void(size_t, size_t)> &cb);
 
 	/**
 	 * Returns \p true if this window should be closed.
