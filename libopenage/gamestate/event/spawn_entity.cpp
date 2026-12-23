@@ -2,7 +2,6 @@
 
 #include "spawn_entity.h"
 
-#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -78,11 +77,8 @@ static const std::vector<nyan::fqon_t> trial_test_entities = {
 };
 
 // TODO: Remove hardcoded test entity references
-// declared static so we only have to build the vector once
-static std::vector<nyan::fqon_t> test_entities;
-
-
-void build_test_entities(const std::shared_ptr<GameState> &gstate) {
+static std::vector<nyan::fqon_t> build_test_entities(const std::shared_ptr<GameState> &gstate) {
+	std::vector<nyan::fqon_t> test_entities;
 	auto modpack_ids = gstate->get_mod_manager()->get_load_order();
 	for (auto &modpack_id : modpack_ids) {
 		if (modpack_id == "aoe1_base") {
@@ -121,6 +117,8 @@ void build_test_entities(const std::shared_ptr<GameState> &gstate) {
 			                     trial_test_entities.end());
 		}
 	}
+
+	return test_entities;
 }
 
 
@@ -175,21 +173,15 @@ void SpawnEntityHandler::invoke(openage::event::EventLoop & /* loop */,
 
 	auto game_entities = nyan_db->get_obj_children_all("engine.util.game_entity.GameEntity");
 
-	if (test_entities.empty()) {
-		build_test_entities(gstate);
-
-		// Do nothing if there are no test entities
-		if (test_entities.empty()) {
+	if (this->test_entities.empty()) {
+		this->test_entities = build_test_entities(gstate);
+		if (this->test_entities.empty()) {
 			return;
 		}
 	}
 
-	static uint8_t index = 0;
-	nyan::fqon_t nyan_entity = test_entities.at(index);
-	++index;
-	if (index >= test_entities.size()) {
-		index = 0;
-	}
+	const auto &nyan_entity = this->test_entities.at(this->test_entity_index);
+	this->test_entity_index = (this->test_entity_index + 1) % this->test_entities.size();
 
 	// Create entity
 	player_id_t owner_id = params.get("owner", 0);

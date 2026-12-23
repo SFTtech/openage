@@ -3,6 +3,8 @@
 #include "terrain_factory.h"
 
 #include <mutex>
+#include <tuple>
+#include <utility>
 
 #include "gamestate/api/terrain.h"
 #include "gamestate/terrain.h"
@@ -70,10 +72,9 @@ static const std::vector<nyan::fqon_t> trial_test_terrain = {
 };
 
 // TODO: Remove hardcoded test texture references
-static std::vector<nyan::fqon_t> test_terrains; // declare static so we only have to do this once
-static bool has_graphics = false;
-
-void build_test_terrains(const std::shared_ptr<GameState> &gstate) {
+static std::pair<std::vector<nyan::fqon_t>, bool> build_test_terrains(const std::shared_ptr<GameState> &gstate) {
+	std::vector<nyan::fqon_t> test_terrains;
+	bool has_graphics = false;
 	auto modpack_ids = gstate->get_mod_manager()->get_load_order();
 	for (auto &modpack_id : modpack_ids) {
 		if (modpack_id == "aoe1_base") {
@@ -119,6 +120,8 @@ void build_test_terrains(const std::shared_ptr<GameState> &gstate) {
 			has_graphics = true;
 		}
 	}
+
+	return {std::move(test_terrains), has_graphics};
 }
 
 // Layout of terrain tiles on chunk 0
@@ -214,36 +217,35 @@ std::shared_ptr<TerrainChunk> TerrainFactory::add_chunk(const std::shared_ptr<Ga
 	// TODO: Remove test texture references
 	// ==========
 	nyan::Object terrain_obj;
-	if (test_terrains.empty()) {
-		build_test_terrains(gstate);
+	if (this->test_terrains.empty()) {
+		std::tie(this->test_terrains, this->has_graphics) = build_test_terrains(gstate);
 	}
 
 	// fill the chunk with tiles
 	std::vector<TerrainTile> tiles{};
 	tiles.reserve(size[0] * size[1]);
 
-	static size_t test_chunk_index = 0;
-	if (not test_terrains.empty()) {
+	if (not this->test_terrains.empty()) {
 		// use one of the modpack terrain textures
-		if (test_chunk_index >= layout_chunks.size()) {
-			test_chunk_index = 0;
+		if (this->test_chunk_index >= layout_chunks.size()) {
+			this->test_chunk_index = 0;
 		}
 
 		for (size_t i = 0; i < size[0] * size[1]; ++i) {
-			size_t terrain_index = layout_chunks.at(test_chunk_index).at(i);
-			terrain_obj = gstate->get_db_view()->get_object(test_terrains.at(terrain_index));
+			size_t terrain_index = layout_chunks.at(this->test_chunk_index).at(i);
+			terrain_obj = gstate->get_db_view()->get_object(this->test_terrains.at(terrain_index));
 
-			if (has_graphics) {
+			if (this->has_graphics) {
 				terrain_info_path = api::APITerrain::get_terrain_path(terrain_obj);
 			}
 			else {
-				terrain_info_path = test_terrain_paths.at(test_chunk_index % test_terrain_paths.size());
+				terrain_info_path = test_terrain_paths.at(this->test_chunk_index % test_terrain_paths.size());
 			}
 
 			tiles.push_back({terrain_obj, terrain_info_path, terrain_elevation_t::zero()});
 		}
 
-		test_chunk_index += 1;
+		this->test_chunk_index += 1;
 	}
 	// ==========
 
