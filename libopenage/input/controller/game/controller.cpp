@@ -2,6 +2,8 @@
 
 #include "controller.h"
 
+#include <utility>
+
 #include "log/log.h"
 
 #include "event/event_loop.h"
@@ -32,7 +34,8 @@ Controller::Controller(const std::unordered_set<size_t> &controlled_factions,
 void Controller::set_control(size_t faction_id) {
 	std::unique_lock lock{this->mutex};
 
-	if (this->controlled_factions.find(faction_id) != this->controlled_factions.end()) {
+	if (faction_id != this->active_faction_id and this->controlled_factions.contains(faction_id)) {
+		this->selected.clear();
 		this->active_faction_id = faction_id;
 	}
 }
@@ -43,18 +46,23 @@ size_t Controller::get_controlled() const {
 	return this->active_faction_id;
 }
 
-const std::vector<gamestate::entity_id_t> &Controller::get_selected() const {
+std::vector<gamestate::entity_id_t> Controller::get_selected() const {
 	std::unique_lock lock{this->mutex};
 
 	return this->selected;
 }
 
-void Controller::set_selected(const std::vector<gamestate::entity_id_t> ids) {
+void Controller::set_selected(size_t faction_id, std::vector<gamestate::entity_id_t> ids) {
 	std::unique_lock lock{this->mutex};
+
+	// A drag selection may finish after the controller has changed factions.
+	if (faction_id != this->active_faction_id) {
+		return;
+	}
 
 	log::log(DBG << "Selected " << ids.size() << " entities");
 
-	this->selected = ids;
+	this->selected = std::move(ids);
 }
 
 bool Controller::process(const event_arguments &ev_args, const std::shared_ptr<BindingContext> &ctx) {
@@ -194,18 +202,18 @@ void setup_defaults(const std::shared_ptr<BindingContext> &ctx,
 
 	binding_func_t drag_selection{
 		[&](const event_arguments &args,
-	        const std::shared_ptr<Controller> controller) {
+		    const std::shared_ptr<Controller> controller) {
+			const auto faction_id = controller->get_controlled();
 			Eigen::Matrix4f cam_matrix = camera->get_projection_matrix() * camera->get_view_matrix();
 			event::EventHandler::param_map::map_t params{
-				{"controlled", controller->get_controlled()},
+				{"controlled", faction_id},
 				{"drag_start", controller->get_drag_select_start().to_viewport(camera).to_ndc_space(camera)},
 				{"drag_end", args.mouse.to_viewport(camera).to_ndc_space(camera)},
 				{"camera_matrix", cam_matrix},
 				{"select_cb",
-		         std::function<void(const std::vector<gamestate::entity_id_t> ids)>{
-					 [controller](
-						 const std::vector<gamestate::entity_id_t> ids) {
-						 controller->set_selected(ids);
+				 std::function<void(std::vector<gamestate::entity_id_t>)>{
+					 [controller, faction_id](std::vector<gamestate::entity_id_t> ids) {
+						 controller->set_selected(faction_id, std::move(ids));
 					 }}},
 			};
 

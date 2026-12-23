@@ -87,6 +87,7 @@ def tests_cpp():
     yield "openage::datastructure::tests::constexpr_map"
     yield "openage::datastructure::tests::pairing_heap"
     yield "openage::job::tests::test_job_manager"
+    yield "openage::input::game::tests::selection_by_faction"
     yield "openage::path::tests::path_node", "pathfinding"
     yield "openage::path::tests::flow_field", "pathfinding"
     yield "openage::path::tests::grid_from_sectors", "pathfinding"
