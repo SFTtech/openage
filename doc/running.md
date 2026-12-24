@@ -63,6 +63,8 @@ bin/run main
 This run mode is supposed to start a main menu or launcher which allows configuring a
 game. Neither of these are implemented at the moment, so `main` just does the same
 thing as `game`.
+If you decline conversion and no game modpacks are available, `main` starts the engine alone.
+The simulation loads the built-in engine modpack automatically.
 
 
 ### `test`
