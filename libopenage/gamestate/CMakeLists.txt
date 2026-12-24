@@ -9,6 +9,7 @@ add_sources(libopenage
 	player.cpp
     simulation.cpp
 	terrain_chunk.cpp
+	terrain_chunk_tests.cpp
     terrain_factory.cpp
     terrain_tile.cpp
 	terrain.cpp
