@@ -75,7 +75,7 @@ class RoRUpgradeAbilitySubprocessor:
             diff_animation = diff["attack_sprite_id"]
             diff_comm_sound = diff["command_sound_id"]
             diff_min_range = diff["weapon_range_min"]
-            diff_max_range = diff["weapon_range_min"]
+            diff_max_range = diff["weapon_range_max"]
             diff_reload_time = diff["attack_speed"]
             # spawn delay also depends on animation
             diff_spawn_delay = diff["frame_delay"]
