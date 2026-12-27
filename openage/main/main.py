@@ -100,12 +100,6 @@ def main(args, error):
         convert_assets(asset_path, args)
 
     available_modpacks = enumerate_modpacks(asset_path / "converted", exclude={"engine"})
-    if len(available_modpacks) == 0:
-        info("No modpacks have been found")
-        if not args.modpacks:
-            info("Starting bare 'engine' mode")
-            args.modpacks = ["engine"]
-
     # check if the converted modpacks are up to date
     check_updates(available_modpacks, args.cfg_dir / "converter" / "games")
 
@@ -118,8 +112,13 @@ def main(args, error):
 
         args.modpacks = [modpack.encode("utf-8") for modpack in args.modpacks]
 
-    else:
+    elif available_modpacks:
         args.modpacks = [query_modpack(list(available_modpacks.keys())).encode("utf-8")]
+
+    else:
+        # GameSimulation adds the engine modpack before activating the requested packs.
+        info("Starting bare 'engine' mode")
+        args.modpacks = []
 
     # Pass window parameters to engine
     args.window_args = {

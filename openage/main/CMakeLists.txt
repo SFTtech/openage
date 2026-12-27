@@ -6,4 +6,5 @@ add_cython_modules(
 add_py_modules(
 	__init__.py
 	main.py
+	test.py
 )
