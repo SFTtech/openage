@@ -1,4 +1,4 @@
-// Copyright 2021-2023 the openage authors. See copying.md for legal info.
+// Copyright 2021-2026 the openage authors. See copying.md for legal info.
 
 #pragma once
 
@@ -6,6 +6,7 @@
 #include <mutex>
 #include <optional>
 #include <unordered_set>
+#include <vector>
 
 #include "coord/pixel.h"
 #include "curve/discrete.h"
@@ -44,6 +45,7 @@ public:
 	/**
 	 * Switch the actively controlled faction by the controller.
 	 * The ID must be in the list of controlled factions.
+	 * Changing factions clears the selection.
 	 *
 	 * @param faction_id ID of the new active faction.
 	 */
@@ -57,18 +59,19 @@ public:
 	size_t get_controlled() const;
 
 	/**
-	 * Get the currently selected entities.
+	 * Get a snapshot of the currently selected entities.
 	 *
 	 * @return Selected entities.
 	 */
-	const std::vector<gamestate::entity_id_t> &get_selected() const;
+	std::vector<gamestate::entity_id_t> get_selected() const;
 
 	/**
-	 * Set the currently selected entities.
+	 * Apply a selection result only if it belongs to the active faction.
 	 *
+	 * @param faction_id Faction that requested the selection.
 	 * @param ids Selected entities.
 	 */
-	void set_selected(const std::vector<gamestate::entity_id_t> ids);
+	void set_selected(size_t faction_id, std::vector<gamestate::entity_id_t> ids);
 
 	/**
 	 * Process an input event from the input manager.
