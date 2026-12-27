@@ -21,6 +21,7 @@ from .service.init.version_detect import create_version_objects
 from .tool.interactive import interactive_browser
 from .tool.subtool.acquire_sourcedir import (
     acquire_conversion_source_dir,
+    installation_root,
     mount_source_dir,
     wanna_check_updates,
     wanna_convert,
@@ -125,7 +126,11 @@ def convert_assets(assets: UnionPath, args: Namespace, srcdir: Path | None = Non
         asset_locations_path.touch()
         prev_srcdirs = set()
 
-    used_asset_path = data_dir.resolve_native_path()
+    native_path = data_dir.resolve_native_path()
+    if native_path is None:
+        return
+
+    used_asset_path = installation_root(native_path)
     if used_asset_path not in prev_srcdirs:
         try:
             with asset_locations_path.open("a") as file_obj:

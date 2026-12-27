@@ -33,6 +33,7 @@ def tests_py():
         "openage.convert.processor.export.tests.parallel_export_error",
         "parallel media export propagates worker errors",
     )
+    yield "openage.convert.tool.subtool.tests.macos_installation"
     yield "openage.cppinterface.exctranslate_tests.cpp_to_py"
     yield (
         "openage.cppinterface.exctranslate_tests.cpp_to_py_bounce",

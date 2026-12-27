@@ -85,6 +85,9 @@ Runs the [asset conversion](media_convert.md) subsystem which creates openage mo
 from original game installations.
 
 
+On macOS, select the installation directory containing both the app bundle and `AgeOfEmpires2Data`.
+The converter also recognises the nested data directory saved by older versions.
+
 ### `convert-file`
 
 ```

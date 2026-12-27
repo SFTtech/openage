@@ -120,6 +120,21 @@ def query_source_dir(proposals: set[str]) -> str:
     return sourcedir
 
 
+def installation_root(path: str) -> str:
+    """
+    Recover the macOS installation root from the native path of the data overlay.
+    Older location caches contain that nested path, which lacks the app bundle.
+    """
+    source = Path(path)
+    if (
+        source.name.casefold() == MACOS_DATA_SUBDIR.casefold()
+        and (source.parent / "Age Of Empires II.app").is_dir()
+    ):
+        return str(source.parent)
+
+    return path
+
+
 def mount_source_dir(sourcedir: str) -> FSPath:
     """
     Wraps a source directory path in a file system-like object.
@@ -128,7 +143,7 @@ def mount_source_dir(sourcedir: str) -> FSPath:
     .app bundle. That subfolder is overlaid onto the installation root, so the
     data is found at the same paths as in the Windows layout.
     """
-    root = CaseIgnoringDirectory(sourcedir).root
+    root = CaseIgnoringDirectory(installation_root(sourcedir)).root
 
     data_dir = root[MACOS_DATA_SUBDIR]
     if not data_dir.is_dir():
