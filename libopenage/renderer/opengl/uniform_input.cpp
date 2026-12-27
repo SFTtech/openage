@@ -42,7 +42,7 @@ GlUniformBufferInput::GlUniformBufferInput(const std::shared_ptr<UniformBuffer> 
 	size_t offset = 0;
 	this->update_offs.reserve(uniforms.size());
 	for (auto &uniform : uniforms) {
-		this->update_offs.push_back({uniform.offset, false});
+		this->update_offs.push_back({offset, false});
 		offset += GL_UNIFORM_TYPE_SIZE.get(uniform.type);
 	}
 

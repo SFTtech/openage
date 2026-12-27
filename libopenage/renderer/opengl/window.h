@@ -8,13 +8,11 @@
 
 
 QT_FORWARD_DECLARE_CLASS(QWindow)
+QT_FORWARD_DECLARE_CLASS(QQuickWindow)
 QT_FORWARD_DECLARE_CLASS(QOpenGLContext)
 
 namespace openage {
 namespace renderer {
-
-class EventHandlingQuickWindow;
-
 namespace opengl {
 
 class GlContext;
@@ -49,7 +47,10 @@ public:
 	const std::shared_ptr<opengl::GlContext> &get_context() const;
 
 private:
-	// OpenGL Context in Qt
+	// Main Qt Quick window (same object as Window::window)
+	std::shared_ptr<QQuickWindow> quick_window;
+
+	// OpenGL Context owned by QQuickWindow and wrapped by GlContext
 	std::shared_ptr<opengl::GlContext> context;
 };
 
