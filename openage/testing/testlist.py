@@ -29,6 +29,7 @@ def tests_py():
         "openage.convert.processor.conversion.aoc.tests.hp_float_patches",
         "HP upgrades patch the float attribute settings",
     )
+    yield "openage.convert.processor.conversion.aoc.bonus_tests.civilization_bonuses"
     yield (
         "openage.convert.processor.export.tests.parallel_export_error",
         "parallel media export propagates worker errors",

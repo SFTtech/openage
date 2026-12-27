@@ -113,7 +113,7 @@ class DE2CivSubprocessor:
                 else:
                     patches.extend(bonus_patches)
 
-        for tech_id, patches in tech_patches.items():
+        for tech_id, updates in tech_patches.items():
             tech_group = dataset.tech_groups[tech_id]
             tech_name = tech_lookup_dict[tech_id][0]
 
@@ -140,7 +140,7 @@ class DE2CivSubprocessor:
             nyan_patch_raw_api_object.set_patch_target(patch_target_forward_ref)
 
             nyan_patch_raw_api_object.add_raw_patch_member(
-                "updates", patches, "engine.util.tech.Tech", MemberOperator.ADD
+                "updates", updates, "engine.util.tech.Tech", MemberOperator.ADD
             )
 
             patch_forward_ref = ForwardRef(civ_group, nyan_patch_ref)
