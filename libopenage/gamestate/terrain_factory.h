@@ -2,8 +2,12 @@
 
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <shared_mutex>
+#include <vector>
+
+#include <nyan/config.h>
 
 #include "coord/tile.h"
 #include "util/vector.h"
@@ -67,6 +71,13 @@ public:
 	void attach_renderer(const std::shared_ptr<renderer::RenderFactory> &render_factory);
 
 private:
+	/**
+	 * Terrain choices and layout position for this simulation.
+	 */
+	std::vector<nyan::fqon_t> test_terrains;
+	size_t test_chunk_index = 0;
+	bool has_graphics = false;
+
 	/**
 	 * Factory for creating connector objects to the renderer which make game entities displayable.
 	 */
