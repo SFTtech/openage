@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import weakref
 from io import TextIOWrapper, UnsupportedOperation
 from typing import IO, TYPE_CHECKING, List, Self, Sequence
 
@@ -76,8 +77,8 @@ class Path:
 
         self.fsobj = fsobj
 
-        # Set to True by create_temp_file or create_temp_dir
         self.is_temp: bool = False
+        self._temp_owner: Path | None = None
 
         # use tuple instead of list to prevent accidential modification
         self.subpath = tuple(result)
@@ -111,10 +112,16 @@ class Path:
         """Yields path names for all members of this dir"""
         yield from self.fsobj.list(self.subpath)
 
+    def _derived(self, subpath: Subpath) -> Self:
+        """Keep temporary storage alive for paths derived from its owner."""
+        path = type(self)(subpath, self.fsobj)
+        path._temp_owner = self if self.is_temp else self._temp_owner
+        return path
+
     def iterdir(self):
         """Yields path objects for all members of this dir"""
         for name in self.fsobj.list(self.subpath):
-            yield type(self)(path=(*self.subpath, name), fsobj=self.fsobj)
+            yield self._derived((*self.subpath, name))
 
     def mkdirs(self) -> None:
         """Creates this path (including parents). No-op if path exists."""
@@ -274,7 +281,7 @@ class Path:
     @property
     def parent(self):
         """Parent path object. The parent of root is root."""
-        return type(self)(self.subpath[:-1], self.fsobj)
+        return self._derived(self.subpath[:-1])
 
     @property
     def name(self) -> str:
@@ -320,7 +327,7 @@ class Path:
             case _:
                 raise TypeError(f"Subpath must be str or bytes, got '{type(subpath)}'")
 
-        return type(self)(self.subpath + tuple(raw_subpath), self.fsobj)
+        return self._derived(self.subpath + tuple(raw_subpath))
 
     def __getitem__(self, subpath) -> Self:
         """Like joinpath."""
@@ -358,29 +365,27 @@ class Path:
     @classmethod
     def get_temp_file(cls) -> Self:
         """
-        Creates a temporary file.
+        Create an empty file in a private temporary directory.
         """
-        temp_fd, temp_file = tempfile.mkstemp()
+        directory = cls.get_temp_dir()
+        dirname = directory.resolve_native_path()
+        if dirname is None:
+            raise FileNotFoundError("Temporary directory is no longer available")
 
-        # Close the file descriptor to release resources
+        temp_fd, temp_file = tempfile.mkstemp(dir=dirname)
         os.close(temp_fd)
 
-        # Wrap the temporary file path in a Path object and return it
-        path = cls(temp_file)
+        path = directory / os.path.basename(temp_file)
         path.is_temp = True
-
         return path
 
     @classmethod
     def get_temp_dir(cls) -> Self:
         """
-        Creates a temporary directory.
+        Create a directory that is removed after its paths are released.
         """
-        # Create a temporary directory using tempfile.mkdtemp
-        temp_dir = tempfile.mkdtemp()
-
-        # Wrap the temporary directory path in a Path object and return it
-        path = cls(temp_dir)
+        temp_dir = tempfile.TemporaryDirectory()
+        path = cls(temp_dir.name)
+        weakref.finalize(path, temp_dir.cleanup)
         path.is_temp = True
-
         return path

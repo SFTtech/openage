@@ -179,6 +179,7 @@ _the openage authors_ are:
 | Rene Turcios                | CloudCorpRecords            | 95189389+cloudcorprecords à users dawt noreply dawt github dawt com |
 | Zain Qureshi                | ZainnQureshii               | 43629888+zainnqureshii à users dawt noreply dawt github dawt com |
 | James Alton                 | brettalton                  | 108411+brettalton à users dawt noreply dawt github dawt com |
+| Jeremy Justus               | jeremyjpj0916               | 31913027+jeremyjpj0916 à users dawt noreply dawt github dawt com |
 
 If you're a first-time committer, add yourself to the above list. This is not
 just for legal reasons, but also to keep an overview of all those nicknames.

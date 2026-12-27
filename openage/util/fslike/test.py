@@ -3,14 +3,16 @@
 Tests for the filesystem-like abstraction.
 """
 
+import gc
 import os
 from io import UnsupportedOperation
 from tempfile import NamedTemporaryFile, gettempdir
 
-from openage.testing.testing import assert_raises, assert_value, result
+from openage.testing.testing import TestError, assert_raises, assert_value, result
 
 from .directory import CaseIgnoringDirectory, Directory
 from .filecollection import FileCollection, FileEntry
+from .path import Path
 from .union import Union
 from .wrapper import DirectoryCreator, WriteBlocker
 
@@ -230,6 +232,43 @@ def test_filecollection():
             path.open(mode)
 
 
+def test_temporary_paths(root_dir: str) -> None:
+    """
+    Temporary paths own their contents until the last reference is gone.
+    """
+    temp_file = Path.get_temp_file()
+    filename = temp_file.resolve_native_path()
+    assert_value(temp_file.is_temp, True)
+    assert_value(temp_file.is_file(), True)
+    del temp_file
+    gc.collect()
+    if filename is None:
+        raise TestError("Temporary path did not resolve to a native path")
+    assert_value(os.path.exists(filename), False)
+
+    saved = Path(os.path.join(root_dir, "saved"))
+    temp_file = Path.get_temp_file()
+    temp_file.rename(saved)
+    del temp_file
+    gc.collect()
+    assert_value(saved.is_file(), True)
+    saved.unlink()
+
+    temp_dir = Path.get_temp_dir()
+    dirname = temp_dir.resolve_native_path()
+    assert_value(temp_dir.is_temp, True)
+    child = temp_dir / "child"
+    child.touch()
+    del temp_dir
+    gc.collect()
+    assert_value(child.is_file(), True)
+    del child
+    gc.collect()
+    if dirname is None:
+        raise TestError("Temporary path did not resolve to a native path")
+    assert_value(os.path.exists(dirname), False)
+
+
 def test():
     """
     Perform functionality tests for the filesystem abstraction interface.
@@ -242,6 +281,7 @@ def test():
 
     # test basic path functions
     test_path(root_path, root_dir)
+    test_temporary_paths(root_dir)
 
     # test the union
     test_union(root_path, root_dir)
