@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "log/log.h"
+#include "log/logsink.h"
 #include "log/message.h"
 
 #include "error/error.h"
@@ -112,7 +113,8 @@ int EventLoop::execute_events(const time::time_t &time_until,
 	log::log(SPAM << "Loop: Pending events in the queue (# = "
 	              << this->queue.get_event_queue().size() << "):");
 
-	{
+	// Sorting is only needed for the detailed queue dump.
+	if (log::LogSinkList::instance().supports_loglevel(log::level::spam)) {
 		size_t i = 0;
 		for (const auto &e : this->queue.get_event_queue().get_sorted_events()) {
 			log::log(SPAM << "  event "
