@@ -48,7 +48,9 @@ function(codegen_run)
 		COMMAND ${CODEGEN_INVOCATION} --mode=codegen "--touch-file-on-cache-change=${CMAKE_CURRENT_LIST_FILE}" --force-rerun-on-generated-list-change
 		COMMAND "${CMAKE_COMMAND}" -E touch "${CODEGEN_TIMEFILE}"
 		WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-		DEPENDS ${CODEGEN_DEPENDS}
+		# The generator imports staged modules. On separate filesystems they
+		# are copies, so edits only reach them after compilepy has run.
+		DEPENDS "${COMPILEPY_TIMEFILE}" ${CODEGEN_DEPENDS}
 		COMMENT "openage.codegen: generating c++ code"
 	)
 
