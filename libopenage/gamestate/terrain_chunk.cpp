@@ -43,7 +43,8 @@ const TerrainTile &TerrainChunk::get_tile(const coord::tile &pos) const {
 }
 
 void TerrainChunk::render_update(const time::time_t &time) {
-	if (this->render_entity != nullptr) {
+	// The bare engine creates chunks before any terrain tiles are available.
+	if (this->render_entity != nullptr and not this->tiles.empty()) {
 		// TODO: Update individual tiles instead of the whole chunk
 		std::vector<std::pair<terrain_elevation_t, std::string>> tiles;
 		tiles.reserve(this->tiles.size());
