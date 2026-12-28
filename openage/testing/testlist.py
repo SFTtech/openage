@@ -24,6 +24,7 @@ def tests_py():
 
     yield ("openage.testing.doctest.test", "doctest on all modules from DOCTEST_MODULES")
     yield "openage.assets.test"
+    yield "openage.convert.processor.conversion.aoc.tests.projectile_ranges"
     yield ("openage.cabextract.test.test", "test CAB archive extraction", lambda env: env["has_assets"])
     yield (
         "openage.convert.processor.conversion.aoc.tests.hp_float_patches",

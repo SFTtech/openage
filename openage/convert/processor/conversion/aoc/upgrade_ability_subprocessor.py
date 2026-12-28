@@ -1417,7 +1417,7 @@ class AoCUpgradeAbilitySubprocessor:
             diff_min_projectiles = diff["projectile_min_count"]
             diff_max_projectiles = diff["projectile_max_count"]
             diff_min_range = diff["weapon_range_min"]
-            diff_max_range = diff["weapon_range_min"]
+            diff_max_range = diff["weapon_range_max"]
             diff_reload_time = diff["attack_speed"]
             # spawn delay also depends on animation
             diff_spawn_delay = diff["frame_delay"]
