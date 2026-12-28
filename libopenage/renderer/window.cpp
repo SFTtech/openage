@@ -3,6 +3,7 @@
 #include "window.h"
 
 #include <QWindow>
+#include <QtNumeric>
 
 #include "opengl/window.h"
 #include "window_event_handler.h"
@@ -31,6 +32,21 @@ double Window::get_scale() const {
 	return this->scale_dpr;
 }
 
+// Round once per axis, as Qt does for a device-independent window size.
+// Multiplying Vector2s by a ratio converts the ratio to size_t first.
+static constexpr size_t framebuffer_extent(size_t logical, double scale) {
+	return static_cast<size_t>(qRound(logical * scale));
+}
+
+static_assert(framebuffer_extent(1920, 1.0) == 1920);
+static_assert(framebuffer_extent(1920, 2.0) == 3840);
+static_assert(framebuffer_extent(641, 1.5) == 962);
+
+util::Vector2s Window::get_framebuffer_size() const {
+	return {framebuffer_extent(this->size[0], this->scale_dpr),
+	        framebuffer_extent(this->size[1], this->scale_dpr)};
+}
+
 bool Window::should_close() const {
 	return this->should_be_closed;
 }
@@ -49,6 +65,12 @@ void Window::add_mouse_wheel_callback(const mouse_wheel_cb_t &cb) {
 
 void Window::add_key_callback(const key_cb_t &cb) {
 	this->on_key.push_back(cb);
+}
+
+void Window::add_framebuffer_resize_callback(const std::function<void(size_t, size_t)> &cb) {
+	this->add_resize_callback([cb](size_t width, size_t height, double scale) {
+		cb(framebuffer_extent(width, scale), framebuffer_extent(height, scale));
+	});
 }
 
 void Window::add_resize_callback(const resize_cb_t &cb) {
